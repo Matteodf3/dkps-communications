@@ -50,8 +50,7 @@ export function HomePage() {
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero-photo">
         <picture>
-          <source media="(max-width: 800px)" srcSet={import.meta.env.BASE_URL + 'images/dkps-operational-hero-mobile.png'} />
-          <img src={import.meta.env.BASE_URL + 'images/dkps-operational-hero.png'} alt="Illustrative scene of two field operators communicating by radio across mountain and logistics operations" width="1672" height="941" fetchPriority="high" />
+          <img src={import.meta.env.BASE_URL + 'images/dkps-mountain-port.png'} alt="Illustrative scene of two field operators communicating by radio across mountain and logistics operations" width="1672" height="941" fetchPriority="high" />
         </picture>
         <div className="home-hero-copy">
           <Eyebrow>DKPS Communications / Professional Push-to-Talk</Eyebrow>

@@ -48,7 +48,7 @@ function htmlFor(route, locale, title, canonical = true) {
     `<meta property="og:title" content="${escape(fullTitle)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${site}/images/dkps-operational-hero.png" />`,
+    `<meta property="og:image" content="${site}/images/dkps-mountain-port.png" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
   ].join('\n    ')
   return template
