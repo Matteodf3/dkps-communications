@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://matteodf3.github.io/dkps-communications/sitemap.xml
