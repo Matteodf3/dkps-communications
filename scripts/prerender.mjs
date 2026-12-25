@@ -2,7 +2,7 @@ import { readFile, mkdir, writeFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { renderPage } from '../dist-ssr/entry-server.js'
 
-const site = 'https://dkps-communications.netlify.app'
+const site = (process.env.SITE_URL || 'https://matteodf3.github.io/dkps-communications/').replace(/\/$/, '')
 const descriptions = JSON.parse(await readFile('src/site/seo-descriptions.json', 'utf8'))
 const routes = [
   ['/', 'Professional Push-to-Talk communication systems', 'Sistemi di comunicazione Push-to-Talk professionali'],
@@ -38,6 +38,7 @@ function htmlFor(route, locale, title, canonical = true) {
   const description = descriptions[route]?.[locale]
   if (!description) throw new Error(`Missing ${locale} description for ${route}`)
   const head = [
+    ...(new URL(site).hostname.endsWith('.github.io') ? ['<meta name="robots" content="noindex" />'] : []),
     `<link rel="canonical" href="${url}" />`,
     `<link rel="alternate" hreflang="it" href="${pageUrl('it', route)}" />`,
     `<link rel="alternate" hreflang="en" href="${pageUrl('en', route)}" />`,

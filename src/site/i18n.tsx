@@ -8,10 +8,12 @@ export type Locale = 'en' | 'it'
 type LocaleState = { locale: Locale; setLocale: (locale: Locale) => void; t: (english: string) => string }
 const LocaleContext = createContext<LocaleState | null>(null)
 
+const base = import.meta.env.BASE_URL.slice(0, -1)
+
 function initialLocale(): Locale {
   const rendered = document.getElementById('root')?.getAttribute('data-locale')
   if (rendered === 'en' || rendered === 'it') return rendered
-  const path = window.location.pathname.match(/^\/(en|it)(?:\/|$)/)?.[1]
+  const path = window.location.pathname.slice(base.length).match(/^\/(en|it)(?:\/|$)/)?.[1]
   if (path === 'en' || path === 'it') return path
   const url = new URLSearchParams(window.location.search).get('lang')
   if (url === 'en' || url === 'it') return url
@@ -25,13 +27,13 @@ export function LocaleProvider({ children, serverLocale }: { children: ReactNode
   const [locale] = useState<Locale>(serverLocale ?? initialLocale)
 
   useEffect(() => {
-    if (/^\/(en|it)(?:\/|$)/.test(window.location.pathname)) return
+    if (/^\/(en|it)(?:\/|$)/.test(window.location.pathname.slice(base.length))) return
     const url = new URLSearchParams(location.search).get('lang')
     if (url === 'en' || url === 'it') {
       const search = new URLSearchParams(location.search)
       search.delete('lang')
       const path = location.pathname.endsWith('/') ? location.pathname : `${location.pathname}/`
-      window.location.replace(`/${url}${path}${search.size ? `?${search}` : ''}${location.hash}`)
+      window.location.replace(base + `/${url}${path}${search.size ? `?${search}` : ''}${location.hash}`)
     }
   }, [location.search])
 
@@ -45,7 +47,7 @@ export function LocaleProvider({ children, serverLocale }: { children: ReactNode
     search.delete('lang')
     const path = location.pathname.endsWith('/') ? location.pathname : `${location.pathname}/`
     const target = `/${next}${path}${search.size ? `?${search}` : ''}${location.hash}`
-    window.location.assign(target)
+    window.location.assign(base + target)
   }
 
   const t = (english: string) => locale === 'it' ? italian[english] ?? english : english

@@ -53,7 +53,7 @@ export function PrivacyPage() {
       <h2>Information you provide</h2>
       <p>The guided brief asks for your name, organisation, work email and, optionally, phone number and notes. It also records the operational choices you select, such as sector, people or devices, locations and communication needs.</p>
       <h2>How the brief is handled</h2>
-      <p>The information is used to respond to your request and discuss a possible communication system. The form is processed through Netlify Forms, the hosting service used by this website. Please do not include sensitive personal information in the optional notes.</p>
+      <p>The information is used to respond to your request and discuss a possible communication system. The form prepares a draft in your browser. You send it yourself using your email app. Please do not include sensitive personal information in the optional notes.</p>
       <h2>Language preference</h2>
       <p>Your language choice is stored in your browser so the site can remember whether you prefer English or Italian. This site does not include its own analytics or advertising tracking scripts.</p>
       <h2>Your questions and rights</h2>

@@ -6,11 +6,11 @@ import { Link, useLocale } from './i18n'
 type Choice = { key: string; en: string; it: string; image?: string }
 
 const sectors: Choice[] = [
-  { key: 'logistics', en: 'Logistics & transport', it: 'Logistica e trasporti', image: '/images/warehouse-real-30824313.jpeg' },
-  { key: 'industry', en: 'Industry & maintenance', it: 'Industria e manutenzione', image: '/images/warehouse-real-36696522.jpeg' },
-  { key: 'hospitality', en: 'Hotels & hospitality', it: 'Hotel e ospitalità', image: '/images/brief-hospitality.jpeg' },
-  { key: 'security', en: 'Security', it: 'Sicurezza', image: '/images/brief-security.jpeg' },
-  { key: 'construction', en: 'Construction & engineering', it: 'Cantieri e impiantistica', image: '/images/brief-construction.jpeg' },
+  { key: 'logistics', en: 'Logistics & transport', it: 'Logistica e trasporti', image: import.meta.env.BASE_URL + 'images/warehouse-real-30824313.jpeg' },
+  { key: 'industry', en: 'Industry & maintenance', it: 'Industria e manutenzione', image: import.meta.env.BASE_URL + 'images/warehouse-real-36696522.jpeg' },
+  { key: 'hospitality', en: 'Hotels & hospitality', it: 'Hotel e ospitalità', image: import.meta.env.BASE_URL + 'images/brief-hospitality.jpeg' },
+  { key: 'security', en: 'Security', it: 'Sicurezza', image: import.meta.env.BASE_URL + 'images/brief-security.jpeg' },
+  { key: 'construction', en: 'Construction & engineering', it: 'Cantieri e impiantistica', image: import.meta.env.BASE_URL + 'images/brief-construction.jpeg' },
   { key: 'other', en: 'Another operation', it: 'Un’altra attività' },
 ]
 
@@ -82,9 +82,8 @@ export function OperationalBrief() {
   const [connectionKeys, setConnectionKeys] = useState<string[]>([])
   const [sizeRange, setSizeRange] = useState('')
   const [modeKeys, setModeKeys] = useState<string[]>([])
-  const [sending, setSending] = useState(false)
-  const [sent, setSent] = useState(false)
-  const [error, setError] = useState(false)
+  const [message, setMessage] = useState('')
+  const [copied, setCopied] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const tr = (en: string, it: string) => locale === 'it' ? it : en
 
@@ -92,6 +91,7 @@ export function OperationalBrief() {
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [consent, setConsent] = useState(false)
   function goTo(next: number) {
+    setMessage('')
     started.current = true
     setStep(next)
   }
@@ -128,34 +128,13 @@ export function OperationalBrief() {
     [tr('Communication', 'Comunicazione'), picked(modes, modeKeys, locale)],
   ]
 
-  async function submitBrief(event: FormEvent<HTMLFormElement>) {
+  function submitBrief(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (sending) return
-    setSending(true)
-    setError(false)
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const values = new URLSearchParams()
-    data.forEach((value, key) => values.append(key, String(value)))
-
-    // The local preview and the legacy preview host do not process Netlify Forms.
-    if (/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) || window.location.hostname.endsWith('.chatgpt.site')) {
-      const details = summary.map(([name, items]) => `${name}: ${items.join(', ') || '—'}`).join('\n')
-      const body = `${details}\n\n${tr('Name', 'Nome')}: ${data.get('name')}\n${tr('Company', 'Azienda')}: ${data.get('company')}\nEmail: ${data.get('email')}\n${tr('Phone', 'Telefono')}: ${data.get('phone') || '—'}\n${tr('Context', 'Contesto')}: ${context || '—'}${data.get('notes') ? `\n\n${tr('Additional details', 'Dettagli aggiuntivi')}: ${data.get('notes')}` : ''}`
-      window.location.href = `mailto:info@dkpscommunications.com?subject=${encodeURIComponent('DKPS — operational brief')}&body=${encodeURIComponent(body)}`
-      setSending(false)
-      return
-    }
-
-    try {
-      const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: values.toString() })
-      if (!response.ok) throw new Error(`Form submission failed: ${response.status}`)
-      setSent(true)
-    } catch {
-      setError(true)
-    } finally {
-      setSending(false)
-    }
+    const data = new FormData(event.currentTarget)
+    const details = summary.map(([name, items]) => `${name}: ${items.join(', ') || '—'}`).join('\n')
+    const body = `${details}\n\n${tr('Name', 'Nome')}: ${data.get('name')}\n${tr('Company', 'Azienda')}: ${data.get('company')}\nEmail: ${data.get('email')}\n${tr('Phone', 'Telefono')}: ${data.get('phone') || '—'}\n${tr('Context', 'Contesto')}: ${context || '—'}${data.get('notes') ? `\n\n${tr('Additional details', 'Dettagli aggiuntivi')}: ${data.get('notes')}` : ''}`
+    setMessage(body)
+    setCopied(false)
   }
 
   return <>
@@ -171,7 +150,7 @@ export function OperationalBrief() {
         {steps.map((item, index) => <button key={item.en} type="button" className={index === step ? 'brief-progress-item is-current' : 'brief-progress-item'} aria-current={index === step ? 'step' : undefined} disabled={index > step} onClick={() => goTo(index)}><span>{index < step ? '✓' : '0' + (index + 1)}</span>{locale === 'it' ? item.it : item.en}</button>)}
       </nav>
 
-      {sent ? <div className="brief-sent" role="status"><p className="brief-kicker">DKPS / {tr('BRIEF RECEIVED', 'RICHIESTA RICEVUTA')}</p><h2>{tr('Thank you. We have your starting point.', 'Grazie, abbiamo ricevuto la tua richiesta.')}</h2><p>{tr('DKPS can review your operation and contact you using the details you provided.', 'DKPS potrà esaminare la tua operatività e ricontattarti usando i dati che hai indicato.')}</p><a href="/">{tr('Return to the homepage', 'Torna alla homepage')} ↗</a></div> : <div className="brief-workspace">
+      <div className="brief-workspace">
         <div className="brief-input">
           {context && <p className="brief-product">{tr('Selected product', 'Prodotto scelto')} · <strong>{context}</strong></p>}
           {step === 0 && <>
@@ -195,27 +174,29 @@ export function OperationalBrief() {
             <h2 ref={headingRef} tabIndex={-1}>{tr('How can we reach you?', 'Dove possiamo ricontattarti?')}</h2>
             <p className="brief-lead">{tr('Check your answers and add your details so we can discuss suitable radios with you.', 'Controlla le tue risposte e inserisci i recapiti. Ti contatteremo per valutare insieme quali radio usare e come configurarle.')}</p>
             <div className="brief-summary brief-summary--mobile"><BriefSummary summary={summary} locale={locale} context={context} /></div>
-            <form className="contact-form brief-form" name="dkps-operational-brief" data-netlify="true" netlify-honeypot="bot-field" onSubmit={submitBrief} onChange={event => {
+            <form className="contact-form brief-form" onSubmit={submitBrief} onChange={event => {
+              setMessage('')
               const field: EventTarget = event.target
               if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return
               if (field instanceof HTMLInputElement && field.type === 'checkbox') setConsent(field.checked)
               else setDraft({ ...draft, [field.name]: field.value })
             }}>
-              <input type="hidden" name="form-name" value="dkps-operational-brief" />
-              <input type="hidden" name="sector" value={picked(sectors, sectorKeys, 'en').join(', ')} />
-              <input type="hidden" name="activity" value={activity.trim()} />
-              <input type="hidden" name="scope" value={picked(connections, connectionKeys, 'en').join(', ')} />
-              <input type="hidden" name="users-devices" value={sizeRange} />
-              <input type="hidden" name="communication" value={picked(modes, modeKeys, 'en').join(', ')} />
-              <input type="hidden" name="context" value={context} />
-              <input type="hidden" name="language" value={locale} />
-              <p className="brief-honeypot" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
               <div className="field-pair"><label>{tr('Full name', 'Nome e cognome')} <input name="name" defaultValue={draft.name} autoComplete="name" required /></label><label>{tr('Company or organisation', 'Azienda o organizzazione')} <input name="company" defaultValue={draft.company} autoComplete="organization" required /></label></div>
               <div className="field-pair"><label>{tr('Work email', 'Email aziendale')} <input name="email" defaultValue={draft.email} type="email" autoComplete="email" required /></label><label>{tr('Phone (optional)', 'Telefono (facoltativo)')} <input name="phone" defaultValue={draft.phone} type="tel" autoComplete="tel" /></label></div>
               <label>{tr('Is there anything else you would like to add?', 'C’è qualcosa che vuoi aggiungere?')} <textarea name="notes" defaultValue={draft.notes} rows={4} /></label>
               <label className="brief-consent"><input name="privacy-consent" type="checkbox" defaultChecked={consent} value="yes" required /><span>{tr('I have read the', 'Ho letto la')} <Link to="/privacy" target="_blank" rel="noopener noreferrer">{tr('privacy information', 'informativa privacy')}</Link>.</span></label>
-              <button className="submit-button" type="submit" disabled={sending}>{sending ? tr('Sending…', 'Invio in corso…') : tr('Request advice', 'Richiedi una consulenza')} <span aria-hidden="true">↗</span></button>
-              {error && <p className="brief-error" role="alert">{tr('The brief could not be sent. Please try again or email info@dkpscommunications.com directly.', 'Non siamo riusciti a inviare la richiesta. Riprova o scrivi direttamente a info@dkpscommunications.com.')}</p>}
+              <p>{tr('Review your request here, then send it from your email app.', 'Controlla la richiesta qui, poi inviala dalla tua app di posta.')}</p>
+              <button className="submit-button" type="submit">{tr('Prepare email', 'Prepara email')} →</button>
+              {message && <div className="brief-email" role="region" aria-label={tr('Email draft', 'Bozza email')}>
+                <p role="status">{tr('Ready to send to', 'Bozza pronta per')} info@dkpscommunications.com</p>
+                <textarea aria-label={tr('Message', 'Messaggio')} readOnly rows={8} value={message} onFocus={event => event.target.select()} />
+                <a className="submit-button" href={`mailto:info@dkpscommunications.com?subject=DKPS%20-%20${tr('Consultation','Consulenza')}&body=${encodeURIComponent(message)}`}>{tr('Open email app', 'Apri la posta')} ↗</a>
+                <button className="brief-back" type="button" onClick={async event => {
+                  const area = event.currentTarget.parentElement?.querySelector('textarea')
+                  try { await navigator.clipboard.writeText(message); setCopied(true) }
+                  catch { area?.focus(); area?.select() }
+                }}>{copied ? tr('Copied', 'Copiato') : tr('Copy message', 'Copia messaggio')}</button>
+              </div>}
             </form>
           </>}
           {step < 3 && <div className="brief-controls"><button type="button" className="brief-back" disabled={step === 0} onClick={() => goTo(step - 1)}>← {tr('Back', 'Indietro')}</button><button type="button" className="submit-button" disabled={step === 0 ? sectorKeys.length === 0 : step === 1 ? connectionKeys.length === 0 || !sizeRange : modeKeys.length === 0} onClick={() => goTo(step + 1)}>{[tr('Choose groups', 'Scegli chi collegare'), tr('Choose priorities', 'Scegli le esigenze'), tr('Review and contact', 'Vai al riepilogo')][step]} <span aria-hidden="true">→</span></button></div>}
@@ -231,7 +212,7 @@ export function OperationalBrief() {
           {step > 0 && <div className="brief-summary" aria-live="polite"><BriefSummary summary={summary.filter(([,values]) => values.length)} locale={locale} context={context} /></div>}
           <div className="brief-visual-foot">{tr('You can change your answers before sending. No technical details needed.', 'Puoi cambiare le risposte prima dell’invio. Non servono dati tecnici.')}</div>
         </aside>
-      </div>}
+      </div>
     </section>
     <section className="brief-direct"><div className="site-wrap brief-direct-grid"><div><span className="brief-kicker">{tr('DIRECT CHANNEL', 'CONTATTO DIRETTO')}</span><h2>{tr('Prefer to speak directly?', 'Preferisci parlarne direttamente?')}</h2></div><a href="mailto:info@dkpscommunications.com">info@dkpscommunications.com <span aria-hidden="true">↗</span></a></div></section>
   </>

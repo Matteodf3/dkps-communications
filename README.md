@@ -1,6 +1,6 @@
 # DKPS Communications website
 
-[Visit the live website](https://dkps-communications.netlify.app/?lang=it).
+[Visit the live website](https://matteodf3.github.io/dkps-communications/it/).
 
 A bilingual corporate-site foundation for DKPS Communications, built with React, TypeScript, Vite and React Router. The content architecture follows the breadth of the [current DKPS site](https://dkpscommunications.com/) without reusing its visual design.
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` checks TypeScript and produces the production bundle. Routes use browser history; a deployed static host must serve `index.html` for unknown application paths.
+`npm run build` checks TypeScript and produces the production bundle. The build prerenders each page. The default preview is hosted from the gh-pages branch at /dkps-communications/.
 
 Italian and English are available from the header switch. The choice is saved in the browser and included in internal links as `?lang=it` or `?lang=en`, so individual pages can be shared in either language. The HTML language, page title and description update with the selected language.
 
@@ -44,7 +44,7 @@ The existing site makes specific claims about country coverage, deployment time,
 
 The four operational sector pages present example equipment selections, not fixed DKPS bundles or confirmed inventory. Product photographs and short descriptions are drawn from official Motorola Solutions and Hytera pages, each linked directly from its card. DKPS would confirm hardware availability, accessory compatibility, connectivity, software and group permissions for the actual operation. The catalogue includes radios, connected bodycams and accessories, with no prices.
 
-The operational brief is submitted through Netlify Forms on the hosted site. A static form blueprint in `index.html` is required for Netlify's build-time detection; the React form posts the same field names. Local development and the older preview host open a reviewable `mailto:` draft because they do not process Netlify Forms. Submissions appear in the Netlify dashboard. The hosted project currently has an email notification for new form submissions to `info@dkpscommunications.com`; this setting lives in Netlify and is not tracked in this repository. The local `/privacy` page describes the current site's data flow and links the company's broader published policy. DKPS should review the legal text and company details before treating this prototype as a final statutory notice.
+The contact form prepares a local email draft for review. Visitors send it through their email app.
 
 The brief's first step offers a searchable list of illustrative activities and accepts a custom activity. The selected or written activity is included in the summary and in the submitted form.
 

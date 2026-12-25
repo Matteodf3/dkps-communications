@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
@@ -9,10 +10,11 @@ import { LocaleProvider } from './site/i18n'
 import './styles.css'
 
 const root = document.getElementById('root')!
-const prefix = window.location.pathname.match(/^\/(en|it)(?:\/|$)/)?.[1]
+const base = import.meta.env.BASE_URL.slice(0, -1)
+const prefix = window.location.pathname.slice(base.length).match(/^\/(en|it)(?:\/|$)/)?.[1]
 const app = (
   <React.StrictMode>
-    <BrowserRouter basename={prefix ? `/${prefix}` : undefined}><LocaleProvider><App /></LocaleProvider></BrowserRouter>
+    <BrowserRouter basename={base + (prefix ? '/' + prefix : '') || '/'}><LocaleProvider><App /></LocaleProvider></BrowserRouter>
   </React.StrictMode>
 )
 

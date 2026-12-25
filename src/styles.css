@@ -973,3 +973,6 @@ ul { padding-left: 20px; }
   .featured-radios-specs ul { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .operation-kit-link span { transition: none; } }
+
+.brief-email { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.brief-email a { text-decoration: none; }

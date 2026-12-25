@@ -133,5 +133,5 @@ export function SectionHeading({ index, title, text }: { index: string; title: s
 export function RadioImage({ model, className = '', eager = false }: { model: 'motorola' | 'hytera'; className?: string; eager?: boolean }) {
   const motorola = model === 'motorola'
   const { t } = useLocale()
-  return <span className={`radio-cutout radio-cutout--${model} ${className}`}><img src={motorola ? '/images/motorola-tlk110.png' : '/images/hytera-pnc360s.webp'} alt={t(motorola ? 'Motorola TLK 110 Push-to-Talk radio, manufacturer example' : 'Hytera PNC360S PoC radio, manufacturer example')} width={motorola ? 4000 : 2184} height={motorola ? 4000 : 1228} loading={eager ? 'eager' : 'lazy'} /></span>
+  return <span className={`radio-cutout radio-cutout--${model} ${className}`}><img src={motorola ? import.meta.env.BASE_URL + 'images/motorola-tlk110.png' : import.meta.env.BASE_URL + 'images/hytera-pnc360s.webp'} alt={t(motorola ? 'Motorola TLK 110 Push-to-Talk radio, manufacturer example' : 'Hytera PNC360S PoC radio, manufacturer example')} width={motorola ? 4000 : 2184} height={motorola ? 4000 : 1228} loading={eager ? 'eager' : 'lazy'} /></span>
 }
